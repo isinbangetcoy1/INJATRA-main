@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jadwal & Absensi - Panel Instruktur</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="global.js"></script>
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
+        
+        .sidebar-active { background-color: #2563eb; color: white; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.3); }
+        .animate-fade-in-down { animation: fadeInDown 0.3s ease-out; }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Style Tab Switch */
+        .tab-active { background-color: #2563eb; color: white; border-color: #2563eb; }
+        .tab-inactive { background-color: white; color: #64748b; border-color: #e2e8f0; }
+        .tab-inactive:hover { background-color: #f8fafc; color: #334155; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <div class="flex h-screen overflow-hidden">
+        
+        <aside class="w-64 bg-slate-900 text-white flex-shrink-0 hidden md:flex flex-col transition-all duration-300">
+            <div class="p-6 flex items-center justify-center border-b border-slate-800">
+                <div class="text-center">
+                    <div class="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-blue-600 text-white text-xl font-bold mb-3 shadow-lg shadow-blue-500/40">IN</div>
+                    <h1 class="text-lg font-bold tracking-wide">PANEL INSTRUKTUR</h1>
+                    <p class="text-xs text-slate-400">LKP INDO JAYA</p>
+                </div>
+            </div>
+            <nav class="flex-1 mt-6 px-4 space-y-2 overflow-y-auto">
+                <a href="Dashboard Instruktur.html" class="flex items-center py-3 px-4 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all">
+                    <i class="fas fa-home w-6"></i> <span>Beranda</span>
+                </a>
+                <p class="text-xs text-slate-500 uppercase font-bold mt-6 mb-2 px-4 tracking-wider">Kegiatan Belajar</p>
+                
+                <a href="JadwalAbsensi.html" class="sidebar-active flex items-center py-3 px-4 rounded-xl transition-all">
+                    <i class="fas fa-calendar-check w-6"></i> <span class="font-medium">Jadwal & Absensi</span>
+                </a>
+                <a href="BankMateri.html" class="flex items-center py-3 px-4 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all">
+                    <i class="fas fa-book-open w-6"></i> <span>Bank Materi</span>
+                </a>
+                <a href="PenilaianSiswa.html" class="flex items-center py-3 px-4 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all">
+                    <i class="fas fa-file-contract w-6"></i> <span>Penilaian Siswa</span>
+                </a>
+                <p class="text-xs text-slate-500 uppercase font-bold mt-6 mb-2 px-4 tracking-wider">Akun</p>
+                <a href="ProfilSaya.html" class="flex items-center py-3 px-4 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all">
+                    <i class="fas fa-user-circle w-6"></i> <span>Profil Saya</span>
+                </a>
+            </nav>
+            <div class="p-4 border-t border-slate-800">
+                <a href="index.html" class="flex items-center py-3 px-4 rounded-xl text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-all">
+                    <i class="fas fa-sign-out-alt w-6"></i> <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <header class="bg-white shadow-sm border-b border-slate-200 h-16 flex items-center justify-between px-8 z-10">
+                <h2 class="text-xl font-bold text-slate-800">Agenda & Riwayat Mengajar</h2>
+                <div class="flex items-center gap-3">
+                    <div class="text-right hidden sm:block">
+                        <p class="text-sm font-bold text-slate-800">Nanda Nurfaiz</p>
+                        <p class="text-xs text-slate-500">Instruktur Jaringan</p>
+                    </div>
+                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-700 border-2 border-blue-50 font-bold">NN</div>
+                </div>
+            </header>
+
+            <main class="flex-1 overflow-x-hidden overflow-y-auto bg-slate-50 p-8">
+                
+                <div class="flex gap-4 mb-8">
+                    <button id="btnAgenda" onclick="switchTab('agenda')" class="tab-active flex-1 py-3 rounded-xl font-bold shadow-sm border transition flex items-center justify-center gap-2 transform active:scale-95">
+                        <i class="fas fa-calendar-alt"></i> Agenda Mengajar
+                    </button>
+                    <button id="btnRiwayat" onclick="switchTab('riwayat')" class="tab-inactive flex-1 py-3 rounded-xl font-bold shadow-sm border transition flex items-center justify-center gap-2 transform active:scale-95">
+                        <i class="fas fa-history"></i> Riwayat Selesai
+                    </button>
+                </div>
+
+                <div id="viewAgenda" class="animate-fade-in-down">
+                    <div class="flex justify-between items-center mb-6">
+                        <div class="flex items-center gap-2 bg-white p-1 rounded-xl border border-slate-200 shadow-sm">
+                            <button class="px-4 py-2 bg-slate-100 text-slate-600 rounded-lg text-sm font-bold hover:bg-slate-200 transition"><i class="fas fa-chevron-left"></i></button>
+                            <span class="px-4 text-sm font-bold text-slate-700 min-w-[150px] text-center" id="textBulan">Januari 2026</span>
+                            <button class="px-4 py-2 bg-slate-100 text-slate-600 rounded-lg text-sm font-bold hover:bg-slate-200 transition"><i class="fas fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                                <span class="w-2 h-6 bg-blue-600 rounded-full"></span> Hari Ini
+                                <span class="text-xs font-normal text-slate-500 bg-slate-100 px-2 py-0.5 rounded ml-2">Kamis, 15 Jan</span>
+                            </h3>
+                            
+                            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 mb-4 relative overflow-hidden group hover:shadow-md transition">
+                                <div class="absolute left-0 top-0 bottom-0 w-2 bg-emerald-500"></div>
+                                <div class="flex flex-col md:flex-row gap-6 items-center">
+                                    <div class="w-full md:w-auto min-w-[120px] text-center md:text-left border-b md:border-b-0 md:border-r border-slate-100 pb-4 md:pb-0 md:pr-6">
+                                        <span class="inline-block bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2 py-0.5 rounded-full mb-2 animate-pulse">Sedang Berlangsung</span>
+                                        <h4 class="text-3xl font-bold text-slate-800">08:00</h4>
+                                        <p class="text-sm text-slate-500">s.d 10:00 WIB</p>
+                                    </div>
+                                    <div class="flex-1 w-full text-center md:text-left">
+                                        <h4 class="text-xl font-bold text-blue-700 mb-1">SMKN 1 BINANGUN</h4>
+                                        <p class="text-sm font-semibold text-slate-600 mb-3">Jaringan - Kelas Alpha | Lab Jaringan 1</p>
+                                        <div class="bg-slate-50 p-2.5 rounded-lg border border-slate-100 inline-flex items-center gap-2">
+                                            <i class="fas fa-book-reader text-blue-500"></i> 
+                                            <span class="text-sm text-slate-600">Topik: <span class="font-bold text-slate-800">Crimping Kabel UTP</span></span>
+                                        </div>
+                                    </div>
+                                    <div class="flex flex-col gap-2 w-full md:w-auto min-w-[180px]">
+                                        <button onclick="openModal('modalJurnal')" class="bg-blue-600 text-white px-5 py-3 rounded-xl font-bold hover:bg-blue-700 transition shadow-lg shadow-blue-500/20 flex items-center justify-center gap-2 transform hover:-translate-y-0.5">
+                                            <i class="fas fa-pen-fancy"></i> Isi Jurnal
+                                        </button>
+                                        <button onclick="openModal('modalMateri')" class="bg-white border border-slate-200 text-slate-600 px-5 py-3 rounded-xl font-bold hover:bg-slate-50 transition flex items-center justify-center gap-2">
+                                            <i class="fas fa-book"></i> Lihat Modul
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="viewRiwayat" class="hidden animate-fade-in-down">
+                    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-8 text-center py-16">
+                        <i class="fas fa-box-open text-4xl text-slate-300 mb-4"></i>
+                        <p class="text-slate-500 font-medium">Belum ada riwayat mengajar untuk bulan ini.</p>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <div id="modalJurnal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 modal p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl overflow-hidden animate-fade-in-down max-h-[90vh] flex flex-col">
+            <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex justify-between items-center">
+                <div>
+                    <h3 class="font-bold text-slate-800 text-lg">Input Jurnal & Absensi</h3>
+                    <p class="text-xs text-slate-500">Sekolah: <span class="font-bold text-blue-600">SMKN 1 BINANGUN</span> (Kelas Alpha) | Kamis, 15 Jan 2026</p>
+                </div>
+                <button onclick="closeModal('modalJurnal')" class="text-slate-400 hover:text-slate-600 transition"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            
+            <div class="p-6 overflow-y-auto">
+                <form id="formJurnal" onsubmit="event.preventDefault(); submitJurnal();">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        
+                        <div>
+                            <h4 class="text-sm font-bold text-blue-700 uppercase mb-3 border-b pb-2">1. Jurnal Materi</h4>
+                            <div class="mb-4">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Topik / Materi Hari Ini <span class="text-red-500">*</span></label>
+                                <input type="text" id="inputTopik" value="Crimping Kabel UTP (Straight & Cross)" class="w-full px-4 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 font-medium text-slate-800" placeholder="Masukkan materi...">
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Capaian / Progress <span class="text-red-500">*</span></label>
+                                <textarea id="inputCapaian" rows="3" class="w-full px-4 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 text-sm" placeholder="Contoh: Siswa sudah paham urutan warna kabel..."></textarea>
+                            </div>
+                            <div class="mb-4">
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Upload Foto Kegiatan</label>
+                                <input type="file" id="inputFoto" onchange="previewFoto(event)" accept="image/*" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 transition cursor-pointer"/>
+                                
+                                <div id="previewContainer" class="hidden mt-3 text-center border-2 border-dashed border-slate-200 rounded-xl p-2 bg-slate-50 relative">
+                                    <button type="button" onclick="hapusFoto()" class="absolute top-1 right-1 bg-red-500 text-white rounded-full w-6 h-6 flex items-center justify-center text-xs hover:bg-red-600 shadow-sm"><i class="fas fa-times"></i></button>
+                                    <img id="imgPreview" class="max-h-32 object-contain mx-auto rounded-lg">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col h-full">
+                            <h4 class="text-sm font-bold text-blue-700 uppercase mb-3 border-b pb-2">2. Absensi Siswa</h4>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl overflow-hidden flex-1 overflow-y-auto max-h-[250px] mb-3">
+                                <table class="w-full text-left text-sm">
+                                    <thead class="bg-slate-100 text-slate-600 font-bold text-xs uppercase sticky top-0 shadow-sm z-10">
+                                        <tr>
+                                            <th class="px-4 py-2">Nama Siswa</th>
+                                            <th class="px-4 py-2 text-center">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="divide-y divide-slate-200 bg-white">
+                                        <tr>
+                                            <td class="px-4 py-3 font-medium text-slate-700">Rizky Pratama</td>
+                                            <td class="px-4 py-3 text-center">
+                                                <div class="flex justify-center gap-1">
+                                                    <label class="cursor-pointer"><input type="radio" name="abs_1" value="H" onchange="hitungAbsensi()" class="peer sr-only" checked><span class="w-7 h-7 flex items-center justify-center rounded text-xs font-bold border border-slate-200 peer-checked:bg-emerald-500 peer-checked:text-white peer-checked:border-emerald-500 hover:bg-slate-100 transition">H</span></label>
+                                                    <label class="cursor-pointer"><input type="radio" name="abs_1" value="S" onchange="hitungAbsensi()" class="peer sr-only"><span class="w-7 h-7 flex items-center justify-center rounded text-xs font-bold border border-slate-200 peer-checked:bg-yellow-400 peer-checked:text-white peer-checked:border-yellow-400 hover:bg-slate-100 transition">S</span></label>
+                                                    <label class="cursor-pointer"><input type="radio" name="abs_1" value="I" onchange="hitungAbsensi()" class="peer sr-only"><span class="w-7 h-7 flex items-center justify-center rounded text-xs font-bold border border-slate-200 peer-checked:bg-blue-400 peer-checked:text-white peer-checked:border-blue-400 hover:bg-slate-100 transition">I</span></label>
+                                                    <label class="cursor-pointer"><input type="radio" name="abs_1" value="A" onchange="hitungAbsensi()" class="peer sr-only"><span class="w-7 h-7 flex items-center justify-center rounded text-xs font-bold border border-slate-200 peer-checked:bg-red-500 peer-checked:text-white peer-checked:border-red-500 hover:bg-slate-100 transition">A</span></label>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="px-4 py-3 font-medium text-slate-700">Siti Aminah</td>
+                                            <td class="px-4 py-3 text-center">
+                                                <div class="flex justify-center gap-1">
+                                                    <label class="cursor-pointer"><input type="radio" name="abs_2" value="H" onchange="hitungAbsensi()" class="peer sr-only" checked><span class="w-7 h-7 flex items-center justify-center rounded text-xs font-bold border border-slate-200 peer-checked:bg-emerald-500 peer-checked:text-white peer-checked:border-emerald-500 hover:bg-slate-100 transition">H</span></label>
+                                                    <label class="cursor-pointer"><input type="radio" name="abs_2" value="S" onchange="hitungAbsensi()" class="peer sr-only"><span class="w-7 h-7 flex items-center justify-center rounded text-xs font-bold border border-slate-200 peer-checked:bg-yellow-400 peer-checked:text-white peer-checked:border-yellow-400 hover:bg-slate-100 transition">S</span></label>
+                                                    <label class="cursor-pointer"><input type="radio" name="abs_2" value="I" onchange="hitungAbsensi()" class="peer sr-only"><span class="w-7 h-7 flex items-center justify-center rounded text-xs font-bold border border-slate-200 peer-checked:bg-blue-400 peer-checked:text-white peer-checked:border-blue-400 hover:bg-slate-100 transition">I</span></label>
+                                                    <label class="cursor-pointer"><input type="radio" name="abs_2" value="A" onchange="hitungAbsensi()" class="peer sr-only"><span class="w-7 h-7 flex items-center justify-center rounded text-xs font-bold border border-slate-200 peer-checked:bg-red-500 peer-checked:text-white peer-checked:border-red-500 hover:bg-slate-100 transition">A</span></label>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            <div class="bg-blue-50 p-3 rounded-xl border border-blue-100 flex justify-between items-center mt-auto">
+                                <span class="text-xs font-bold text-blue-800 uppercase">Rekap Kehadiran:</span>
+                                <div class="flex gap-3 text-sm font-bold">
+                                    <div class="text-emerald-600 bg-white px-2 py-0.5 rounded shadow-sm border border-emerald-100">H: <span id="countH">2</span></div>
+                                    <div class="text-yellow-600 bg-white px-2 py-0.5 rounded shadow-sm border border-yellow-100">S: <span id="countS">0</span></div>
+                                    <div class="text-blue-500 bg-white px-2 py-0.5 rounded shadow-sm border border-blue-100">I: <span id="countI">0</span></div>
+                                    <div class="text-red-500 bg-white px-2 py-0.5 rounded shadow-sm border border-red-100">A: <span id="countA">0</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center justify-end gap-3 border-t border-slate-100 pt-4 mt-2">
+                        <button type="button" onclick="closeModal('modalJurnal')" class="px-6 py-2.5 text-slate-500 hover:bg-slate-100 rounded-xl font-bold transition">Batal</button>
+                        <button type="submit" class="px-6 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 shadow-lg font-bold transition transform hover:-translate-y-0.5"><i class="fas fa-paper-plane mr-2"></i>Kirim Laporan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalMateri" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 modal p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden animate-fade-in-down">
+            <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex justify-between items-center">
+                <h3 class="font-bold text-slate-800 text-lg">Bank Materi: Jaringan</h3>
+                <button onclick="closeModal('modalMateri')" class="text-slate-400 hover:text-slate-600 transition"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div class="p-6">
+                <p class="text-xs text-slate-500 font-bold uppercase mb-3">Materi Terkait Pertemuan Ini:</p>
+                <div class="space-y-3">
+                    <a href="#" class="flex items-center p-3 rounded-xl border border-slate-200 hover:border-blue-400 hover:bg-blue-50 transition group">
+                        <div class="w-10 h-10 bg-red-100 text-red-600 rounded-lg flex items-center justify-center text-xl mr-3">
+                            <i class="fas fa-file-pdf"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-bold text-slate-700 text-sm group-hover:text-blue-700">Panduan Crimping Kabel.pdf</h4>
+                        </div>
+                        <i class="fas fa-download text-slate-300 group-hover:text-blue-600"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. Fungsi Switch Tab
+        function switchTab(tabName) {
+            const btnAgenda = document.getElementById('btnAgenda');
+            const btnRiwayat = document.getElementById('btnRiwayat');
+            const viewAgenda = document.getElementById('viewAgenda');
+            const viewRiwayat = document.getElementById('viewRiwayat');
+
+            if(tabName === 'agenda') {
+                viewAgenda.classList.remove('hidden');
+                viewRiwayat.classList.add('hidden');
+                btnAgenda.className = "tab-active flex-1 py-3 rounded-xl font-bold shadow-sm border transition flex items-center justify-center gap-2 transform active:scale-95";
+                btnRiwayat.className = "tab-inactive flex-1 py-3 rounded-xl font-bold shadow-sm border transition flex items-center justify-center gap-2 transform active:scale-95";
+            } else {
+                viewAgenda.classList.add('hidden');
+                viewRiwayat.classList.remove('hidden');
+                btnRiwayat.className = "tab-active flex-1 py-3 rounded-xl font-bold shadow-sm border transition flex items-center justify-center gap-2 transform active:scale-95";
+                btnAgenda.className = "tab-inactive flex-1 py-3 rounded-xl font-bold shadow-sm border transition flex items-center justify-center gap-2 transform active:scale-95";
+            }
+        }
+
+        // 2. Fungsi Modal
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+            if(modalId === 'modalJurnal') hitungAbsensi(); // Hitung awal saat modal dibuka
+        }
+        function closeModal(modalId) { document.getElementById(modalId).classList.add('hidden'); }
+
+        // 3. Fungsi Penghitung Absensi Otomatis
+        function hitungAbsensi() {
+            let h = 0, s = 0, i = 0, a = 0;
+            // Mengambil semua input radio yang sedang diceklis
+            const radios = document.querySelectorAll('#modalJurnal input[type="radio"]:checked');
+            
+            radios.forEach(radio => {
+                if(radio.value === 'H') h++;
+                else if(radio.value === 'S') s++;
+                else if(radio.value === 'I') i++;
+                else if(radio.value === 'A') a++;
+            });
+
+            // Menuliskan hasilnya ke span
+            document.getElementById('countH').innerText = h;
+            document.getElementById('countS').innerText = s;
+            document.getElementById('countI').innerText = i;
+            document.getElementById('countA').innerText = a;
+        }
+
+        // 4. Fungsi Image Preview
+        function previewFoto(event) {
+            const input = event.target;
+            const container = document.getElementById('previewContainer');
+            const img = document.getElementById('imgPreview');
+
+            // Jika ada file yang dipilih
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    img.src = e.target.result;
+                    container.classList.remove('hidden'); // Tampilkan box preview
+                }
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function hapusFoto() {
+            document.getElementById('inputFoto').value = '';
+            document.getElementById('imgPreview').src = '';
+            document.getElementById('previewContainer').classList.add('hidden');
+        }
+
+        // 5. Fungsi Validasi & Submit Jurnal
+        function submitJurnal() {
+    const topik = document.getElementById('inputTopik').value.trim();
+    const capaian = document.getElementById('inputCapaian').value.trim();
+    
+    // Ambil rekap angka dari HTML
+    const hadir = document.getElementById('countH').innerText;
+    const sakit = document.getElementById('countS').innerText;
+    const izin = document.getElementById('countI').innerText;
+    const alfa = document.getElementById('countA').innerText;
+
+    if (!topik || !capaian) {
+        Swal.fire({ title: 'Form Belum Lengkap!', text: 'Isi Topik Materi & Capaian.', icon: 'warning' });
+        return; 
+    }
+
+    // Buat Objek Data Jurnal
+    const jurnalBaru = {
+        id: Date.now(),
+        tanggal: getHariIni(), // Fungsi dari global.js
+        waktu: '08:00 - 10:00',
+        kelas: 'Kelas Alpha',
+        program: 'Jaringan',
+        instruktur: 'Nanda Nurfaiz', // Bisa dibuat dinamis nanti
+        topik: topik,
+        capaian: capaian,
+        kehadiran: { h: hadir, s: sakit, i: izin, a: alfa },
+        totalSiswa: parseInt(hadir) + parseInt(sakit) + parseInt(izin) + parseInt(alfa)
+    };
+
+    // Simpan ke Mock Backend
+    saveJurnal(jurnalBaru);
+
+    closeModal('modalJurnal');
+    showNotif('Laporan Terkirim!', `Materi: ${topik} berhasil disimpan.`, 'success');
+}
+    </script>
+</body>
+</html>

@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - LKP Indo Jaya</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="global.js"></script>
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        
+        .nav-item-active { background-color: #059669; color: white; box-shadow: 0 4px 6px -1px rgba(5, 150, 105, 0.3); }
+        .rotate-180 { transform: rotate(180deg); }
+        .animate-fade-in-down { animation: fadeInDown 0.3s ease-out; }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <div class="flex h-screen overflow-hidden">
+        
+        <aside class="w-64 bg-slate-900 text-white flex-shrink-0 hidden md:flex flex-col transition-all duration-300">
+            <div class="p-6 flex items-center justify-center border-b border-slate-800">
+                <div class="text-center">
+                    <div class="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-emerald-500 text-slate-900 text-xl font-bold mb-3 shadow-lg shadow-emerald-500/40">NU</div>
+                    <h1 class="text-lg font-bold tracking-wide">LKP INDO JAYA</h1>
+                </div>
+            </div>
+
+            <nav class="flex-1 mt-6 px-4 space-y-2 overflow-y-auto">
+                <a href="dashboardAdmin.html" class="nav-item-active flex items-center py-3 px-4 rounded-xl transition-all duration-200 group">
+                    <i class="fas fa-th-large w-6 group-hover:scale-110 transition-transform"></i>
+                    <span class="font-medium">Dashboard</span>
+                </a>
+
+                <div>
+                    <button onclick="toggleMenu('menuAkademik')" class="w-full flex items-center justify-between py-3 px-4 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all group">
+                        <div class="flex items-center">
+                            <i class="fas fa-graduation-cap w-6 group-hover:text-emerald-400 transition-colors"></i>
+                            <span class="font-medium">Akademik</span>
+                        </div>
+                        <i id="arrowAkademik" class="fas fa-chevron-down text-xs transition-transform duration-300"></i>
+                    </button>
+                    <div id="menuAkademik" class="hidden pl-11 pr-2 space-y-1 mt-1">
+                        <a href="DataSiswa.html" class="block py-2 px-3 rounded-lg text-sm text-slate-400 hover:text-white transition">Data Siswa</a>
+                        <a href="MasterPenilaian.html" class="block py-2 px-3 rounded-lg text-sm text-slate-400 hover:text-white transition">Master Penilaian</a>
+                    </div>
+                </div>
+
+                <div>
+                    <button onclick="toggleMenu('menuOperasional')" class="w-full flex items-center justify-between py-3 px-4 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all group">
+                        <div class="flex items-center">
+                            <i class="fas fa-cogs w-6 group-hover:text-emerald-400 transition-colors"></i>
+                            <span class="font-medium">Operasional</span>
+                        </div>
+                        <i id="arrowOperasional" class="fas fa-chevron-down text-xs transition-transform duration-300"></i>
+                    </button>
+                    <div id="menuOperasional" class="hidden pl-11 pr-2 space-y-1 mt-1">
+                        <a href="ManajemenKelas.html" class="block py-2 px-3 rounded-lg text-sm text-slate-400 hover:text-white transition">Manajemen Kelas</a>
+                        <a href="DataInstruktur.html" class="block py-2 px-3 rounded-lg text-sm text-slate-400 hover:text-white transition">Data Instruktur</a>
+                        <a href="JadwalProgram.html" class="block py-2 px-3 rounded-lg text-sm text-slate-400 hover:text-white transition">Jadwal Program</a>
+                    </div>
+                </div>
+
+                <div>
+                    <button onclick="toggleMenu('menuLaporan')" class="w-full flex items-center justify-between py-3 px-4 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all group">
+                        <div class="flex items-center">
+                            <i class="fas fa-file-invoice w-6 group-hover:text-emerald-400 transition-colors"></i>
+                            <span class="font-medium">Laporan</span>
+                        </div>
+                        <i id="arrowLaporan" class="fas fa-chevron-down text-xs transition-transform duration-300"></i>
+                    </button>
+                    <div id="menuLaporan" class="hidden pl-11 pr-2 space-y-1 mt-1">
+                        <a href="RekapJurnal.html" class="block py-2 px-3 rounded-lg text-sm text-slate-400 hover:text-white transition">Rekap Jurnal</a>
+                        <a href="RepositoryFile.html" class="block py-2 px-3 rounded-lg text-sm text-slate-400 hover:text-white transition">Repository File</a>
+                    </div>
+                </div>
+            </nav>
+
+            <div class="p-4 border-t border-slate-800">
+                <button onclick="prosesLogout()" class="w-full flex items-center py-3 px-4 rounded-xl text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-all duration-200">
+                    <i class="fas fa-sign-out-alt w-6"></i> <span class="font-medium">Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <header class="bg-white shadow-sm border-b border-slate-200 h-16 flex items-center justify-between px-8 z-10">
+                <h2 class="text-xl font-bold text-slate-800">Dashboard Overview</h2>
+                <div class="flex items-center gap-4">
+                    <div class="text-right hidden sm:block">
+                        <p class="text-sm font-bold text-slate-800 nama-user-aktif">Administrator</p>
+                        <p class="text-xs text-slate-500 role-user-aktif">Super Admin</p>
+                    </div>
+                    <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-700 border-2 border-emerald-50 font-bold">A</div>
+                </div>
+            </header>
+
+            <main class="flex-1 overflow-x-hidden overflow-y-auto bg-slate-50 p-8">
+                
+                <div class="bg-amber-50 border-l-4 border-amber-400 p-4 mb-8 rounded-r-lg shadow-sm flex justify-between items-center animate-fade-in-down">
+                    <div class="flex items-center">
+                        <i class="fas fa-exclamation-triangle text-amber-500 text-xl mr-3"></i>
+                        <p class="text-sm text-amber-800">
+                            <span class="font-bold">Perhatian:</span> Kelas <span class="font-bold">Alpha (SMKN 1 Binangun)</span> akan berganti periode program dalam 3 hari.
+                        </p>
+                    </div>
+                    <button onclick="openModal('modalRolling')" class="text-sm bg-white border border-amber-200 text-amber-700 px-4 py-2 rounded-lg hover:bg-amber-100 transition shadow-sm font-bold">
+                        Rolling Sekarang
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 relative overflow-hidden group">
+                        <div class="absolute right-0 top-0 h-full w-1 bg-orange-500"></div>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <p class="text-sm text-slate-500 font-bold uppercase mb-1">Total Siswa Aktif</p>
+                                <h3 class="text-3xl font-bold text-slate-800">85</h3>
+                            </div>
+                            <div class="p-3 bg-orange-50 rounded-xl text-orange-600 text-2xl group-hover:scale-110 transition-transform">
+                                <i class="fas fa-user-graduate"></i>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100 relative overflow-hidden group">
+                        <div class="absolute right-0 top-0 h-full w-1 bg-emerald-500"></div>
+                        <div class="flex justify-between items-center">
+                            <div>
+                                <p class="text-sm text-slate-500 font-bold uppercase mb-1">Kelas Aktif</p>
+                                <h3 class="text-3xl font-bold text-slate-800">3</h3>
+                            </div>
+                            <div class="p-3 bg-emerald-50 rounded-xl text-emerald-600 text-2xl group-hover:scale-110 transition-transform">
+                                <i class="fas fa-chalkboard"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-6 py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                        <h3 class="font-bold text-slate-800 text-lg">Monitoring Kelas & Pengajar</h3>
+                        <button onclick="openModal('modalCreateClass')" class="bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-emerald-700 shadow-lg transition transform active:scale-95">
+                            <i class="fas fa-plus"></i> Buat Kelas Baru
+                        </button>
+                    </div>
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 text-xs uppercase font-bold tracking-wider border-b border-slate-200">
+                                <th class="py-4 px-6">Nama Kelas / Sekolah</th>
+                                <th class="py-4 px-6">Program Saat Ini</th>
+                                <th class="py-4 px-6">Instruktur</th>
+                                <th class="py-4 px-6 text-center">Periode</th>
+                                <th class="py-4 px-6 text-center">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-slate-600 text-sm font-medium divide-y divide-slate-100">
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="py-4 px-6">
+                                    <span class="block font-bold text-slate-800">SMKN 1 BINANGUN</span>
+                                    <span class="text-xs text-blue-600 font-bold">Kelas Alpha</span>
+                                </td>
+                                <td class="py-4 px-6"><span class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs font-bold">Teknisi Jaringan</span></td>
+                                <td class="py-4 px-6">Nanda Nurfaiz</td>
+                                <td class="py-4 px-6 text-center">
+                                    <span class="block font-bold text-amber-600">01 Jan - 31 Jan</span>
+                                    <span class="text-[10px] text-amber-500 italic">(Selesai dalam 3 hari)</span>
+                                </td>
+                                <td class="py-4 px-6 text-center">
+                                    <div class="flex justify-center gap-2">
+                                        <button onclick="openModal('modalRolling')" class="bg-amber-50 text-amber-600 hover:bg-amber-100 p-2 rounded-lg transition" title="Rolling Pengajar"><i class="fas fa-sync-alt"></i></button>
+                                        <button onclick="openModal('modalEditClass')" class="bg-blue-50 text-blue-600 hover:bg-blue-100 p-2 rounded-lg transition" title="Edit Data"><i class="fas fa-edit"></i></button>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div id="modalEditClass" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 modal p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-fade-in-down">
+            <div class="bg-white px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="font-bold text-slate-800 text-lg">Edit Informasi Kelas</h3>
+                <button onclick="closeModal('modalEditClass')" class="text-slate-400 hover:text-slate-600 transition"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div class="p-6">
+                <form onsubmit="event.preventDefault(); saveEdit();">
+                    <div class="mb-4">
+                        <label class="block text-slate-700 text-xs font-bold mb-2 uppercase tracking-wide">Nama Kelas</label>
+                        <input type="text" id="editNamaKelas" value="SMKN 1 BINANGUN - Alpha" class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 transition text-slate-700 font-medium">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-slate-700 text-xs font-bold mb-2 uppercase tracking-wide">Status Kelas</label>
+                        <select id="editStatusKelas" class="w-full px-4 py-3 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 bg-white text-slate-700 font-medium transition cursor-pointer">
+                            <option value="Aktif Berjalan">Aktif Berjalan</option>
+                            <option value="Selesai">Selesai</option>
+                            <option value="Non-Aktif (Merged/Dialihkan)">Non-Aktif (Merged/Dialihkan)</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center justify-end gap-3 pt-2">
+                        <button type="button" onclick="closeModal('modalEditClass')" class="px-5 py-2.5 text-slate-500 hover:bg-slate-100 rounded-xl text-sm font-bold transition">Batal</button>
+                        <button type="submit" class="px-6 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-sm font-bold shadow-lg shadow-emerald-500/30 transition transform active:scale-95">Update Data</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalRolling" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 modal p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden animate-fade-in-down">
+            <div class="bg-white px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="font-bold text-slate-800 text-lg">Rolling Program & Pengajar</h3>
+                <button onclick="closeModal('modalRolling')" class="text-slate-400 hover:text-slate-600 transition"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div class="p-6">
+                <div class="bg-blue-50 border border-blue-100 text-blue-700 px-4 py-3 rounded-xl text-sm font-medium mb-4 flex items-center gap-2">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Kelas Target: <b>SMKN 1 BINANGUN - Alpha</b></span>
+                </div>
+                <form onsubmit="event.preventDefault(); saveRolling();">
+                    <div class="mb-4">
+                        <label class="block text-slate-700 text-xs font-bold mb-2 uppercase">Program Selanjutnya</label>
+                        <select class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 bg-white">
+                            <option>Perakitan Komputer</option>
+                            <option>Desain Grafis</option>
+                        </select>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-slate-700 text-xs font-bold mb-2 uppercase">Instruktur Baru</label>
+                        <select class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 bg-white">
+                            <option>Sulthanah Jihan</option>
+                            <option>Ma'rifatun W.</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center justify-end gap-3 pt-2">
+                        <button type="button" onclick="closeModal('modalRolling')" class="px-5 py-2.5 text-slate-500 hover:bg-slate-50 rounded-xl text-sm font-bold transition">Batal</button>
+                        <button type="submit" class="px-6 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 font-bold shadow-lg shadow-blue-500/30 transition transform active:scale-95">Simpan Perubahan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleMenu(menuId) {
+            const menu = document.getElementById(menuId);
+            const arrow = document.getElementById(menuId.replace('menu', 'arrow'));
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                arrow.classList.add('rotate-180');
+            } else {
+                menu.classList.add('hidden');
+                arrow.classList.remove('rotate-180');
+            }
+        }
+
+        function openModal(modalId) { document.getElementById(modalId).classList.remove('hidden'); }
+        function closeModal(modalId) { document.getElementById(modalId).classList.add('hidden'); }
+
+        function saveEdit() {
+            closeModal('modalEditClass');
+            showNotif('Tersimpan!', 'Informasi kelas berhasil diperbarui.', 'success');
+        }
+
+        function saveRolling() {
+            closeModal('modalRolling');
+            showNotif('Berhasil!', 'Jadwal rolling berhasil diperbarui!', 'success');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof checkLogin === 'function') checkLogin();
+        });
+    </script>
+</body>
+</html>

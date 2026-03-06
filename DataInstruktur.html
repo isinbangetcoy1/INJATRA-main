@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Program & Instruktur - Admin LKP Indo Jaya</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="global.js"></script>
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        
+        .nav-item-active { background-color: #059669; color: white; box-shadow: 0 4px 6px -1px rgba(5, 150, 105, 0.3); }
+        .sub-item-active { color: #10b981; font-weight: 600; background-color: rgba(16, 185, 129, 0.1); }
+        .rotate-180 { transform: rotate(180deg); }
+        .animate-fade-in-down { animation: fadeInDown 0.3s ease-out; }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <div class="flex h-screen overflow-hidden">
+        
+        <aside class="w-64 bg-slate-900 text-white flex-shrink-0 hidden md:flex flex-col transition-all duration-300">
+            <div class="p-6 flex items-center justify-center border-b border-slate-800">
+                <div class="text-center">
+                    <div class="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-emerald-500 text-slate-900 text-xl font-bold mb-3 shadow-lg shadow-emerald-500/40">NU</div>
+                    <h1 class="text-lg font-bold tracking-wide">LKP INDO JAYA</h1>
+                </div>
+            </div>
+            <nav class="flex-1 mt-6 px-4 space-y-2 overflow-y-auto">
+                <a href="dashboardAdmin.html" class="flex items-center py-3 px-4 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all">
+                    <i class="fas fa-th-large w-6"></i> <span>Dashboard</span>
+                </a>
+                
+                <div>
+                    <button onclick="toggleMenu('menuAkademik')" class="w-full flex items-center justify-between py-3 px-4 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all group">
+                        <div class="flex items-center"><i class="fas fa-graduation-cap w-6 group-hover:text-emerald-400 transition-colors"></i> <span class="font-medium">Akademik</span></div>
+                        <i id="arrowAkademik" class="fas fa-chevron-down text-xs transition-transform duration-300"></i>
+                    </button>
+                    <div id="menuAkademik" class="hidden pl-11 pr-2 space-y-1 mt-1">
+                        <a href="DataSiswa.html" class="block py-2 px-3 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-slate-800 transition">Data Siswa</a>
+                        <a href="MasterPenilaian.html" class="block py-2 px-3 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-slate-800 transition">Master Penilaian</a>
+                    </div>
+                </div>
+
+                <div>
+                    <button onclick="toggleMenu('menuOperasional')" class="w-full flex items-center justify-between py-3 px-4 rounded-xl text-white bg-slate-800 transition-all group">
+                        <div class="flex items-center"><i class="fas fa-cogs w-6 text-emerald-400"></i> <span class="font-medium">Operasional</span></div>
+                        <i id="arrowOperasional" class="fas fa-chevron-down text-xs transition-transform duration-300 rotate-180"></i>
+                    </button>
+                    <div id="menuOperasional" class="pl-11 pr-2 space-y-1 mt-1">
+                        <a href="ManajemenKelas.html" class="block py-2 px-3 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-slate-800 transition">Manajemen Kelas</a>
+                        <a href="DataInstruktur.html" class="sub-item-active block py-2 px-3 rounded-lg text-sm transition">Data Instruktur</a>
+                        <a href="JadwalProgram.html" class="block py-2 px-3 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-slate-800 transition">Jadwal Program</a>
+                    </div>
+                </div>
+
+                <div>
+                    <button onclick="toggleMenu('menuLaporan')" class="w-full flex items-center justify-between py-3 px-4 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all group">
+                        <div class="flex items-center"><i class="fas fa-file-invoice w-6 group-hover:text-emerald-400 transition-colors"></i> <span class="font-medium">Laporan</span></div>
+                        <i id="arrowLaporan" class="fas fa-chevron-down text-xs transition-transform duration-300"></i>
+                    </button>
+                    <div id="menuLaporan" class="hidden pl-11 pr-2 space-y-1 mt-1">
+                        <a href="RekapJurnal.html" class="block py-2 px-3 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-slate-800 transition">Rekap Jurnal</a>
+                    </div>
+                </div>
+            </nav>
+            <div class="p-4 border-t border-slate-800">
+                <button onclick="prosesLogout()" class="w-full flex items-center py-3 px-4 rounded-xl text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-all">
+                    <i class="fas fa-sign-out-alt w-6"></i> <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <header class="bg-white shadow-sm border-b border-slate-200 h-16 flex items-center justify-between px-8 z-10">
+                <h2 class="text-xl font-bold text-slate-800">Master Program & Instruktur</h2>
+                <div class="flex items-center gap-4">
+                    <div class="text-right hidden sm:block">
+                        <p class="text-sm font-bold text-slate-800 nama-user-aktif">Administrator</p>
+                        <p class="text-xs text-slate-500 role-user-aktif">Super Admin</p>
+                    </div>
+                    <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center text-emerald-700 border-2 border-emerald-50 font-bold">A</div>
+                </div>
+            </header>
+
+            <main class="flex-1 overflow-x-hidden overflow-y-auto bg-slate-50 p-8">
+                
+                <div class="flex flex-col lg:flex-row gap-8">
+                    
+                    <div class="w-full lg:w-1/3">
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden sticky top-0">
+                            <div class="px-6 py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                                <h3 class="font-bold text-slate-800">Program Keahlian</h3>
+                                <button onclick="openProgramModal(false)" class="w-8 h-8 bg-emerald-100 text-emerald-600 rounded-lg flex items-center justify-center hover:bg-emerald-600 hover:text-white transition"><i class="fas fa-plus"></i></button>
+                            </div>
+                            <div class="p-4 space-y-3" id="programList">
+                                <div class="p-4 border border-slate-200 rounded-xl hover:border-blue-300 hover:bg-blue-50/50 hover:shadow-md transition group cursor-pointer relative overflow-hidden">
+                                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-blue-500 opacity-0 group-hover:opacity-100 transition"></div>
+                                    <div class="flex justify-between items-start mb-2">
+                                        <div class="w-10 h-10 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center text-lg"><i class="fas fa-network-wired"></i></div>
+                                        <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition">
+                                            <button onclick="openProgramModal(true, 'Teknisi Jaringan', this)" class="text-slate-400 hover:text-emerald-500"><i class="fas fa-edit"></i></button>
+                                            <button onclick="confirmDeleteProgram(this)" class="text-slate-400 hover:text-red-500"><i class="fas fa-trash-alt"></i></button>
+                                        </div>
+                                    </div>
+                                    <h4 class="font-bold text-slate-800 program-title">Teknisi Jaringan</h4>
+                                    <p class="text-xs text-slate-500 mt-1">2 Instruktur Aktif</p>
+                                </div>
+
+                                <div class="p-4 border border-slate-200 rounded-xl hover:border-purple-300 hover:bg-purple-50/50 hover:shadow-md transition group cursor-pointer relative overflow-hidden">
+                                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-purple-500 opacity-0 group-hover:opacity-100 transition"></div>
+                                    <div class="flex justify-between items-start mb-2">
+                                        <div class="w-10 h-10 bg-purple-100 text-purple-600 rounded-lg flex items-center justify-center text-lg"><i class="fas fa-paint-brush"></i></div>
+                                        <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition">
+                                            <button onclick="openProgramModal(true, 'Desain Grafis', this)" class="text-slate-400 hover:text-emerald-500"><i class="fas fa-edit"></i></button>
+                                            <button onclick="confirmDeleteProgram(this)" class="text-slate-400 hover:text-red-500"><i class="fas fa-trash-alt"></i></button>
+                                        </div>
+                                    </div>
+                                    <h4 class="font-bold text-slate-800 program-title">Desain Grafis</h4>
+                                    <p class="text-xs text-slate-500 mt-1">1 Instruktur Aktif</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="w-full lg:w-2/3">
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                            <div class="px-6 py-5 border-b border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4 bg-slate-50">
+                                <h3 class="font-bold text-slate-800 text-lg">Daftar Akun Instruktur</h3>
+                                <div class="flex gap-3 w-full md:w-auto">
+                                    <div class="relative flex-1 md:w-48">
+                                        <input type="text" id="searchInstruktur" onkeyup="filterInstruktur()" placeholder="Cari..." class="w-full pl-9 pr-4 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-emerald-500">
+                                        <i class="fas fa-search absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+                                    </div>
+                                    <button onclick="openInstrukturModal(false)" class="bg-emerald-600 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-emerald-700 shadow-lg shadow-emerald-500/30 transition flex items-center justify-center gap-2 transform active:scale-95 whitespace-nowrap">
+                                        <i class="fas fa-user-plus"></i> Instruktur Baru
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-100 text-slate-600 text-xs uppercase font-bold tracking-wider border-b border-slate-200">
+                                            <th class="py-4 px-6">Identitas & Kontak</th>
+                                            <th class="py-4 px-6 text-center">Program Diampu</th>
+                                            <th class="py-4 px-6">Kredensial Login</th>
+                                            <th class="py-4 px-6 text-center">Aksi</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="instrukturTableBody" class="text-slate-700 text-sm divide-y divide-slate-100">
+                                        
+                                        <tr class="hover:bg-slate-50 transition instruktur-row">
+                                            <td class="py-4 px-6">
+                                                <div class="flex items-center gap-3">
+                                                    <div class="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold inst-initial">NN</div>
+                                                    <div>
+                                                        <p class="font-bold text-slate-800 inst-nama">Nanda Nurfaiz</p>
+                                                        <p class="text-xs text-slate-500 mt-0.5"><i class="fab fa-whatsapp text-emerald-500 mr-1"></i><span class="inst-wa">0812-3456-7890</span></p>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="py-4 px-6 text-center align-top">
+                                                <div class="program-badges flex flex-wrap justify-center gap-1 mb-1">
+                                                    <span class="inline-block bg-blue-100 text-blue-700 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider">Teknisi Jaringan</span>
+                                                </div>
+                                                <button onclick="openAssignModal('Nanda Nurfaiz', this)" class="block w-full text-[10px] text-slate-400 hover:text-emerald-600 font-bold uppercase tracking-wider mt-2 transition"><i class="fas fa-plus"></i> Tambah Program</button>
+                                            </td>
+                                            <td class="py-4 px-6">
+                                                <div class="bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200 inline-block">
+                                                    <p class="text-xs text-slate-500">User: <span class="font-mono font-bold text-slate-800 inst-user">nanda</span></p>
+                                                </div>
+                                            </td>
+                                            <td class="py-4 px-6 text-center">
+                                                <div class="flex justify-center gap-2">
+                                                    <button onclick="openInstrukturModal(true, this)" class="w-8 h-8 bg-slate-100 text-slate-500 hover:bg-amber-500 hover:text-white rounded-lg transition flex items-center justify-center" title="Edit Data"><i class="fas fa-edit"></i></button>
+                                                    <button onclick="confirmDelete(this)" class="w-8 h-8 bg-slate-100 text-slate-500 hover:bg-red-500 hover:text-white rounded-lg transition flex items-center justify-center" title="Hapus Akun"><i class="fas fa-trash-alt"></i></button>
+                                                </div>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <div id="modalEditInstruktur" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-fade-in-down">
+            <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                <h3 id="modalInstrukturTitle" class="font-bold text-slate-800 text-lg">Data Instruktur</h3>
+                <button onclick="closeModal('modalEditInstruktur')" class="text-slate-400 hover:text-slate-600 transition"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div class="p-6">
+                <form id="formInstruktur" onsubmit="saveInstruktur(event)">
+                    <input type="hidden" id="editInstMode" value="false">
+                    <div class="mb-4">
+                        <label class="block text-xs font-bold text-slate-700 mb-1 uppercase">Nama Lengkap</label>
+                        <input type="text" id="editNama" required class="w-full px-4 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-500 transition">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-xs font-bold text-slate-700 mb-1 uppercase">No. WhatsApp</label>
+                        <input type="text" id="editWa" required class="w-full px-4 py-2 border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-500 transition" placeholder="Contoh: 081234567890">
+                    </div>
+                    <div class="mb-6 border-t border-slate-100 pt-4">
+                        <label class="block text-xs font-bold text-slate-700 mb-1 uppercase">Username Login</label>
+                        <input type="text" id="editUsername" required class="w-full px-4 py-2 border border-slate-300 bg-slate-50 rounded-xl focus:outline-none focus:border-emerald-500 transition">
+                    </div>
+                    <div class="flex justify-end gap-3">
+                        <button type="button" onclick="closeModal('modalEditInstruktur')" class="px-5 py-2 text-slate-500 hover:bg-slate-100 rounded-xl font-bold transition">Batal</button>
+                        <button type="submit" class="px-5 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 shadow-lg font-bold transition transform active:scale-95">Simpan Data</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalProgram" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden animate-fade-in-down">
+            <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                <h3 id="modalProgramTitle" class="font-bold text-slate-800 text-lg">Program Keahlian</h3>
+                <button onclick="closeModal('modalProgram')" class="text-slate-400 hover:text-slate-600 transition"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div class="p-6">
+                <form id="formProgram" onsubmit="saveProgram(event)">
+                    <input type="hidden" id="editProgMode" value="false">
+                    <div class="mb-6">
+                        <label class="block text-xs font-bold text-slate-700 mb-2 uppercase">Nama Program</label>
+                        <input type="text" id="inputProgramName" required class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-500 transition" placeholder="Misal: Digital Marketing">
+                    </div>
+                    <div class="flex justify-end gap-3">
+                        <button type="button" onclick="closeModal('modalProgram')" class="px-5 py-2 text-slate-500 hover:bg-slate-100 rounded-xl font-bold transition">Batal</button>
+                        <button type="submit" class="px-5 py-2 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 shadow-lg font-bold transition transform active:scale-95">Simpan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div id="modalAssignInstruktur" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden animate-fade-in-down">
+            <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                <h3 class="font-bold text-slate-800 text-lg">Tugaskan Program</h3>
+                <button onclick="closeModal('modalAssignInstruktur')" class="text-slate-400 hover:text-slate-600 transition"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            <div class="p-6">
+                <div class="mb-4 bg-blue-50 border border-blue-100 p-3 rounded-lg flex items-center gap-3">
+                    <div class="w-8 h-8 rounded-full bg-blue-200 text-blue-700 flex items-center justify-center font-bold text-xs"><i class="fas fa-user"></i></div>
+                    <div>
+                        <p class="text-xs text-blue-500 font-bold uppercase">Instruktur</p>
+                        <p id="assignInstName" class="font-bold text-blue-800 text-sm">Nama Instruktur</p>
+                    </div>
+                </div>
+                
+                <form id="formAssign" onsubmit="saveAssignProgram(event)">
+                    <div class="mb-6">
+                        <label class="block text-xs font-bold text-slate-700 mb-2 uppercase">Pilih Program Tambahan</label>
+                        <select id="selectAssignProgram" required class="w-full px-4 py-3 border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-500 transition bg-white">
+                            <option value="" disabled selected>-- Pilih Program Keahlian --</option>
+                            <option value="Teknisi Jaringan">Teknisi Jaringan</option>
+                            <option value="Desain Grafis">Desain Grafis</option>
+                            <option value="Pemrograman">Pemrograman</option>
+                            <option value="Digital Marketing">Digital Marketing</option>
+                        </select>
+                    </div>
+                    <div class="flex justify-end gap-3">
+                        <button type="button" onclick="closeModal('modalAssignInstruktur')" class="px-5 py-2 text-slate-500 hover:bg-slate-100 rounded-xl font-bold transition">Batal</button>
+                        <button type="submit" class="px-5 py-2 bg-blue-600 text-white rounded-xl hover:bg-blue-700 shadow-lg font-bold transition transform active:scale-95">Tambahkan</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables for DOM manipulation reference
+        let currentRowInstruktur = null;
+        let currentRowProgram = null;
+        let currentAssignRow = null;
+
+        // UI Helpers
+        function toggleMenu(menuId) {
+            const menu = document.getElementById(menuId);
+            const arrow = document.getElementById(menuId.replace('menu', 'arrow'));
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                arrow.classList.add('rotate-180');
+            } else {
+                menu.classList.add('hidden');
+                arrow.classList.remove('rotate-180');
+            }
+        }
+        function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+        // --- FUNGSI PROGRAM KEAHLIAN (KIRI) ---
+
+        function openProgramModal(isEdit, name = '', element = null) {
+            const title = document.getElementById('modalProgramTitle');
+            const mode = document.getElementById('editProgMode');
+            const inputName = document.getElementById('inputProgramName');
+
+            mode.value = isEdit ? 'true' : 'false';
+            currentRowProgram = isEdit ? element.closest('.group') : null; // Get the parent box
+
+            if (isEdit) {
+                title.innerText = 'Edit Program';
+                inputName.value = name;
+            } else {
+                title.innerText = 'Tambah Program Baru';
+                inputName.value = '';
+            }
+
+            document.getElementById('modalProgram').classList.remove('hidden');
+        }
+
+        function saveProgram(e) {
+            e.preventDefault();
+            const mode = document.getElementById('editProgMode').value;
+            const newName = document.getElementById('inputProgramName').value.trim();
+            const programList = document.getElementById('programList');
+
+            if (mode === 'true' && currentRowProgram) {
+                // Update Existing
+                currentRowProgram.querySelector('.program-title').innerText = newName;
+                // Update onclick parameters
+                const editBtn = currentRowProgram.querySelector('.fa-edit').parentElement;
+                editBtn.setAttribute('onclick', `openProgramModal(true, '${newName}', this)`);
+                
+                showNotif('Tersimpan!', 'Nama program berhasil diubah.', 'success');
+            } else {
+                // Create New
+                const div = document.createElement('div');
+                div.className = "p-4 border border-slate-200 rounded-xl hover:border-emerald-300 hover:bg-emerald-50/50 hover:shadow-md transition group cursor-pointer relative overflow-hidden animate-fade-in-down";
+                div.innerHTML = `
+                    <div class="absolute left-0 top-0 bottom-0 w-1 bg-emerald-500 opacity-0 group-hover:opacity-100 transition"></div>
+                    <div class="flex justify-between items-start mb-2">
+                        <div class="w-10 h-10 bg-emerald-100 text-emerald-600 rounded-lg flex items-center justify-center text-lg"><i class="fas fa-cube"></i></div>
+                        <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition">
+                            <button onclick="openProgramModal(true, '${newName}', this)" class="text-slate-400 hover:text-emerald-500"><i class="fas fa-edit"></i></button>
+                            <button onclick="confirmDeleteProgram(this)" class="text-slate-400 hover:text-red-500"><i class="fas fa-trash-alt"></i></button>
+                        </div>
+                    </div>
+                    <h4 class="font-bold text-slate-800 program-title">${newName}</h4>
+                    <p class="text-xs text-slate-500 mt-1">0 Instruktur Aktif</p>
+                `;
+                programList.appendChild(div);
+                showNotif('Berhasil!', 'Program keahlian baru ditambahkan.', 'success');
+            }
+            closeModal('modalProgram');
+        }
+
+        function confirmDeleteProgram(btn) {
+            Swal.fire({
+                title: 'Hapus Program?',
+                text: "Program yang dihapus akan mempengaruhi data kelas terkait.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#94a3b8',
+                confirmButtonText: 'Ya, Hapus'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const row = btn.closest('.group');
+                    if (row) row.remove();
+                    showNotif('Terhapus!', 'Program keahlian dihapus.', 'success');
+                }
+            });
+        }
+
+
+        // --- FUNGSI DATA INSTRUKTUR (KANAN) ---
+
+        function getInitial(name) {
+            return name.split(' ').map(n => n[0]).join('').substring(0,2).toUpperCase();
+        }
+
+        function openInstrukturModal(isEdit, element = null) {
+            const title = document.getElementById('modalInstrukturTitle');
+            const mode = document.getElementById('editInstMode');
+            
+            mode.value = isEdit ? 'true' : 'false';
+            currentRowInstruktur = isEdit ? element.closest('tr') : null;
+
+            if (isEdit && currentRowInstruktur) {
+                title.innerText = 'Edit Instruktur';
+                document.getElementById('editNama').value = currentRowInstruktur.querySelector('.inst-nama').innerText;
+                document.getElementById('editWa').value = currentRowInstruktur.querySelector('.inst-wa').innerText;
+                document.getElementById('editUsername').value = currentRowInstruktur.querySelector('.inst-user').innerText;
+            } else {
+                title.innerText = 'Tambah Instruktur Baru';
+                document.getElementById('formInstruktur').reset();
+            }
+
+            document.getElementById('modalEditInstruktur').classList.remove('hidden');
+        }
+
+        function saveInstruktur(e) {
+            e.preventDefault();
+            const mode = document.getElementById('editInstMode').value;
+            const nama = document.getElementById('editNama').value.trim();
+            const wa = document.getElementById('editWa').value.trim();
+            const username = document.getElementById('editUsername').value.trim();
+            const tbody = document.getElementById('instrukturTableBody');
+
+            if (mode === 'true' && currentRowInstruktur) {
+                // Update
+                currentRowInstruktur.querySelector('.inst-nama').innerText = nama;
+                currentRowInstruktur.querySelector('.inst-wa').innerText = wa;
+                currentRowInstruktur.querySelector('.inst-user').innerText = username;
+                currentRowInstruktur.querySelector('.inst-initial').innerText = getInitial(nama);
+                
+                showNotif('Tersimpan!', 'Data instruktur diperbarui.', 'success');
+            } else {
+                // Create
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition instruktur-row animate-fade-in-down";
+                tr.innerHTML = `
+                    <td class="py-4 px-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold inst-initial">${getInitial(nama)}</div>
+                            <div>
+                                <p class="font-bold text-slate-800 inst-nama">${nama}</p>
+                                <p class="text-xs text-slate-500 mt-0.5"><i class="fab fa-whatsapp text-emerald-500 mr-1"></i><span class="inst-wa">${wa}</span></p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-4 px-6 text-center align-top">
+                        <div class="program-badges flex flex-wrap justify-center gap-1 mb-1">
+                            <span class="text-xs text-slate-400 italic no-program">Belum ada</span>
+                        </div>
+                        <button onclick="openAssignModal('${nama}', this)" class="block w-full text-[10px] text-slate-400 hover:text-emerald-600 font-bold uppercase tracking-wider mt-2 transition"><i class="fas fa-plus"></i> Tambah Program</button>
+                    </td>
+                    <td class="py-4 px-6">
+                        <div class="bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200 inline-block">
+                            <p class="text-xs text-slate-500">User: <span class="font-mono font-bold text-slate-800 inst-user">${username}</span></p>
+                        </div>
+                    </td>
+                    <td class="py-4 px-6 text-center">
+                        <div class="flex justify-center gap-2">
+                            <button onclick="openInstrukturModal(true, this)" class="w-8 h-8 bg-slate-100 text-slate-500 hover:bg-amber-500 hover:text-white rounded-lg transition flex items-center justify-center" title="Edit Data"><i class="fas fa-edit"></i></button>
+                            <button onclick="confirmDelete(this)" class="w-8 h-8 bg-slate-100 text-slate-500 hover:bg-red-500 hover:text-white rounded-lg transition flex items-center justify-center" title="Hapus Akun"><i class="fas fa-trash-alt"></i></button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+                showNotif('Berhasil!', 'Instruktur baru ditambahkan.', 'success');
+            }
+            closeModal('modalEditInstruktur');
+        }
+
+        function confirmDelete(btn) {
+            Swal.fire({
+                title: 'Hapus Akun Instruktur?',
+                text: "Instruktur ini tidak akan bisa login lagi ke sistem.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#94a3b8',
+                confirmButtonText: 'Ya, Hapus'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const row = btn.closest('tr');
+                    if(row) row.remove();
+                    showNotif('Terhapus!', 'Data instruktur dihapus.', 'success');
+                }
+            });
+        }
+
+        // --- FUNGSI TUGASKAN PROGRAM ---
+
+        function openAssignModal(instName, btnElement) {
+            document.getElementById('assignInstName').innerText = instName;
+            document.getElementById('selectAssignProgram').value = ""; // Reset dropdown
+            currentAssignRow = btnElement.closest('td').querySelector('.program-badges'); // Save reference to the badge container
+            document.getElementById('modalAssignInstruktur').classList.remove('hidden');
+        }
+
+        function saveAssignProgram(e) {
+            e.preventDefault();
+            const programName = document.getElementById('selectAssignProgram').value;
+            
+            if (currentAssignRow && programName) {
+                // Remove the "Belum ada" text if it exists
+                const noProgramText = currentAssignRow.querySelector('.no-program');
+                if (noProgramText) noProgramText.remove();
+
+                // Create the badge
+                const span = document.createElement('span');
+                span.className = "inline-block bg-blue-100 text-blue-700 px-2 py-1 rounded text-[10px] font-bold uppercase tracking-wider animate-fade-in-down";
+                span.innerText = programName;
+                
+                currentAssignRow.appendChild(span);
+                showNotif('Ditugaskan!', 'Program berhasil ditambahkan ke instruktur.', 'success');
+            }
+            closeModal('modalAssignInstruktur');
+        }
+
+        // --- FUNGSI PENCARIAN (LIVE SEARCH) ---
+        function filterInstruktur() {
+            const input = document.getElementById('searchInstruktur').value.toLowerCase();
+            const rows = document.querySelectorAll('.instruktur-row');
+            
+            rows.forEach(row => {
+                const nama = row.querySelector('.inst-nama').innerText.toLowerCase();
+                const wa = row.querySelector('.inst-wa').innerText.toLowerCase();
+                
+                if (nama.includes(input) || wa.includes(input)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+
+        // Pengecekan Login dari global.js
+        document.addEventListener('DOMContentLoaded', () => {
+            if (typeof checkLogin === 'function') checkLogin();
+        });
+    </script>
+</body>
+</html>

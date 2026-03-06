@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Penilaian Siswa - Panel Instruktur</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="global.js"></script>
+
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
+        .sidebar-active { background-color: #2563eb; color: white; box-shadow: 0 4px 6px -1px rgba(37, 99, 235, 0.3); }
+        .modal { transition: opacity 0.25s ease; }
+        .animate-fade-in-down { animation: fadeInDown 0.3s ease-out; }
+        @keyframes fadeInDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <div class="flex h-screen overflow-hidden">
+        
+        <aside class="w-64 bg-slate-900 text-white flex-shrink-0 hidden md:flex flex-col transition-all duration-300">
+            <div class="p-6 flex items-center justify-center border-b border-slate-800">
+                <div class="text-center">
+                    <div class="inline-flex items-center justify-center w-12 h-12 rounded-lg bg-blue-600 text-white text-xl font-bold mb-3 shadow-lg shadow-blue-500/40">IN</div>
+                    <h1 class="text-lg font-bold tracking-wide">PANEL INSTRUKTUR</h1>
+                    <p class="text-xs text-slate-400">LKP INDO JAYA</p>
+                </div>
+            </div>
+            <nav class="flex-1 mt-6 px-4 space-y-2 overflow-y-auto">
+                <a href="Dashboard Instruktur.html" class="flex items-center py-3 px-4 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all">
+                    <i class="fas fa-home w-6"></i> <span>Beranda</span>
+                </a>
+                <p class="text-xs text-slate-500 uppercase font-bold mt-6 mb-2 px-4 tracking-wider">Kegiatan Belajar</p>
+                <a href="JadwalAbsensi.html" class="flex items-center py-3 px-4 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all">
+                    <i class="fas fa-calendar-check w-6"></i> <span>Jadwal & Absensi</span>
+                </a>
+                <a href="BankMateri.html" class="flex items-center py-3 px-4 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all">
+                    <i class="fas fa-book-open w-6"></i> <span>Bank Materi</span>
+                </a>
+                <a href="PenilaianSiswa.html" class="sidebar-active flex items-center py-3 px-4 rounded-xl transition-all">
+                    <i class="fas fa-file-contract w-6"></i> <span class="font-medium">Penilaian Siswa</span>
+                </a>
+                <p class="text-xs text-slate-500 uppercase font-bold mt-6 mb-2 px-4 tracking-wider">Akun</p>
+                <a href="ProfilSaya.html" class="flex items-center py-3 px-4 rounded-xl text-slate-400 hover:bg-slate-800 hover:text-white transition-all">
+                    <i class="fas fa-user-circle w-6"></i> <span>Profil Saya</span>
+                </a>
+            </nav>
+            <div class="p-4 border-t border-slate-800">
+                <button onclick="prosesLogout()" class="w-full flex items-center py-3 px-4 rounded-xl text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-all">
+                    <i class="fas fa-sign-out-alt w-6"></i> <span>Logout</span>
+                </button>
+            </div>
+        </aside>
+
+        <div class="flex-1 flex flex-col overflow-hidden">
+            <header class="bg-white shadow-sm border-b border-slate-200 h-16 flex items-center justify-between px-8 z-10">
+                <h2 class="text-xl font-bold text-slate-800">Input Nilai Kompetensi</h2>
+                <div class="flex items-center gap-3">
+                    <div class="text-right hidden sm:block">
+                        <p class="text-sm font-bold text-slate-800 nama-user-aktif">Nanda Nurfaiz</p>
+                        <p class="text-xs text-slate-500 role-user-aktif">Instruktur Jaringan</p>
+                    </div>
+                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center text-blue-700 border-2 border-blue-50 font-bold">NN</div>
+                </div>
+            </header>
+
+            <main class="flex-1 overflow-x-hidden overflow-y-auto bg-slate-50 p-8">
+                
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 mb-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-2">1. Pilih Sekolah & Kelas</label>
+                            <div class="relative">
+                                <select id="schoolSelect" onchange="updateTableTitle()" class="w-full pl-10 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500 font-bold text-slate-700 appearance-none cursor-pointer">
+                                    <option value="SMKN 1 BINANGUN - Kelas Alpha">SMKN 1 BINANGUN - Kelas Alpha</option>
+                                    <option value="SMK YAPEK GOMBONG - Kelas Beta">SMK YAPEK GOMBONG - Kelas Beta</option>
+                                </select>
+                                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-blue-600"><i class="fas fa-school"></i></div>
+                                <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-400"><i class="fas fa-chevron-down"></i></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-2">2. Program Pelatihan</label>
+                            <div class="relative">
+                                <select id="programSelect" class="w-full pl-10 pr-4 py-3 bg-slate-100 border border-slate-200 rounded-xl focus:outline-none font-bold text-slate-500 appearance-none cursor-not-allowed" disabled>
+                                    <option value="Jaringan">Teknisi Jaringan Komputer</option>
+                                </select>
+                                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400"><i class="fas fa-network-wired"></i></div>
+                                <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-slate-400"><i class="fas fa-lock"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="px-6 py-5 border-b border-slate-100 flex flex-col md:flex-row justify-between items-center gap-4 bg-slate-50">
+                        <div>
+                            <h3 class="font-bold text-slate-800 text-lg flex items-center gap-2">
+                                <i class="fas fa-list-alt text-slate-400"></i> Daftar Siswa
+                            </h3>
+                            <p class="text-sm text-slate-500">
+                                <span id="displaySchool" class="font-bold text-blue-600">SMKN 1 BINANGUN - Kelas Alpha</span> 
+                            </p>
+                        </div>
+                        <div class="relative w-full md:w-64">
+                            <input type="text" placeholder="Cari Nama Siswa..." class="w-full pl-9 pr-4 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-blue-500">
+                            <i class="fas fa-search absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-slate-600 text-xs uppercase font-bold tracking-wider border-b border-slate-200">
+                                    <th class="py-4 px-6 w-16 text-center">No</th>
+                                    <th class="py-4 px-6">Nama Siswa</th>
+                                    <th class="py-4 px-6 w-48 text-center">Progress Penilaian</th>
+                                    <th class="py-4 px-6 w-32 text-center">Nilai Rata-rata</th>
+                                    <th class="py-4 px-6 w-32 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableSiswa" class="text-slate-700 text-sm divide-y divide-slate-100">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <div id="modalInputNilai" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-50 modal p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-5xl overflow-hidden animate-fade-in-down max-h-[90vh] flex flex-col">
+            
+            <div class="bg-slate-50 px-6 py-4 border-b border-slate-200 flex justify-between items-center">
+                <div>
+                    <h3 class="font-bold text-slate-800 text-lg">Lembar Penilaian Siswa</h3>
+                    <p class="text-xs text-slate-500">Nama: <span id="modalStudentName" class="font-bold text-blue-600">Nama Siswa</span> | Program: Jaringan</p>
+                </div>
+                <button onclick="closeModal('modalInputNilai')" class="text-slate-400 hover:text-slate-600 transition"><i class="fas fa-times text-xl"></i></button>
+            </div>
+            
+            <div class="p-6 overflow-y-auto bg-slate-50/50">
+                <input type="hidden" id="editStudentId">
+
+                <div class="bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm">
+                    <table class="w-full text-left text-sm border-collapse">
+                        <thead class="bg-slate-100 text-slate-700 font-bold text-xs uppercase">
+                            <tr>
+                                <th class="p-3 text-center w-10 border-r border-slate-200">No</th>
+                                <th class="p-3 w-32 border-r border-slate-200">Kode Unit</th>
+                                <th class="p-3 border-r border-slate-200">Judul Unit Kompetensi</th>
+                                <th class="p-3 w-24 text-center bg-blue-50 text-blue-800 border-r border-blue-100">Teori (0-100)</th>
+                                <th class="p-3 w-24 text-center bg-emerald-50 text-emerald-800 border-r border-emerald-100">Praktek (0-100)</th>
+                                <th class="p-3 w-24 text-center">Nilai Akhir</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-200 text-slate-700">
+                            
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 text-center border-r border-slate-100">1</td>
+                                <td class="p-3 font-mono text-xs border-r border-slate-100">JR.001</td>
+                                <td class="p-3 border-r border-slate-100">Teknik Crimping Kabel UTP</td>
+                                <td class="p-3 text-center bg-blue-50/30 border-r border-slate-100">
+                                    <input type="number" id="t1" oninput="calculateRow(1)" class="w-16 p-1 text-center border border-slate-300 rounded focus:border-blue-500 focus:outline-none" placeholder="0">
+                                </td>
+                                <td class="p-3 text-center bg-emerald-50/30 border-r border-slate-100">
+                                    <input type="number" id="p1" oninput="calculateRow(1)" class="w-16 p-1 text-center border border-slate-300 rounded focus:border-emerald-500 focus:outline-none" placeholder="0">
+                                </td>
+                                <td class="p-3 text-center font-bold text-slate-600 bg-slate-50" id="hasil1">-</td>
+                            </tr>
+
+                            <tr class="hover:bg-slate-50">
+                                <td class="p-3 text-center border-r border-slate-100">2</td>
+                                <td class="p-3 font-mono text-xs border-r border-slate-100">JR.002</td>
+                                <td class="p-3 border-r border-slate-100">Konfigurasi Dasar Mikrotik (Winbox)</td>
+                                <td class="p-3 text-center bg-blue-50/30 border-r border-slate-100">
+                                    <input type="number" id="t2" oninput="calculateRow(2)" class="w-16 p-1 text-center border border-slate-300 rounded focus:border-blue-500 focus:outline-none" placeholder="0">
+                                </td>
+                                <td class="p-3 text-center bg-emerald-50/30 border-r border-slate-100">
+                                    <input type="number" id="p2" oninput="calculateRow(2)" class="w-16 p-1 text-center border border-slate-300 rounded focus:border-emerald-500 focus:outline-none" placeholder="0">
+                                </td>
+                                <td class="p-3 text-center font-bold text-slate-600 bg-slate-50" id="hasil2">-</td>
+                            </tr>
+
+                             <tr class="hover:bg-slate-50">
+                                <td class="p-3 text-center border-r border-slate-100">3</td>
+                                <td class="p-3 font-mono text-xs border-r border-slate-100">JR.003</td>
+                                <td class="p-3 border-r border-slate-100">Setting IP Address & Subnetting</td>
+                                <td class="p-3 text-center bg-blue-50/30 border-r border-slate-100">
+                                    <input type="number" id="t3" oninput="calculateRow(3)" class="w-16 p-1 text-center border border-slate-300 rounded focus:border-blue-500 focus:outline-none" placeholder="0">
+                                </td>
+                                <td class="p-3 text-center bg-emerald-50/30 border-r border-slate-100">
+                                    <input type="number" id="p3" oninput="calculateRow(3)" class="w-16 p-1 text-center border border-slate-300 rounded focus:border-emerald-500 focus:outline-none" placeholder="0">
+                                </td>
+                                <td class="p-3 text-center font-bold text-slate-600 bg-slate-50" id="hasil3">-</td>
+                            </tr>
+
+                            <tr class="bg-amber-50/50">
+                                <td class="p-3 text-center border-r border-amber-100 font-bold text-amber-700">4</td>
+                                <td class="p-3 font-mono text-xs border-r border-amber-100">-</td>
+                                <td class="p-3 border-r border-amber-100 font-bold text-amber-800">Sikap Kerja (Kedisiplinan & Tanggung Jawab)</td>
+                                <td class="p-3 text-center border-r border-amber-100" colspan="2">
+                                    <select id="sikapSelect" class="w-full p-1.5 border border-amber-300 rounded bg-white text-sm focus:outline-none cursor-pointer">
+                                        <option value="" selected>Belum Dinilai</option>
+                                        <option value="A">A (Sangat Baik)</option>
+                                        <option value="B">B (Baik)</option>
+                                        <option value="C">C (Cukup)</option>
+                                    </select>
+                                </td>
+                                <td class="p-3 text-center font-bold text-amber-700">-</td>
+                            </tr>
+
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="mt-4 p-3 bg-white rounded-lg border border-slate-200 text-xs text-slate-500 flex flex-wrap gap-4 items-center">
+                    <span class="font-bold text-slate-700">Rumus:</span>
+                    <span>(Nilai Teori + Nilai Praktek) / 2 = Nilai Akhir</span>
+                </div>
+
+            </div>
+
+            <div class="bg-white px-6 py-4 border-t border-slate-200 flex justify-end gap-3">
+                <button type="button" onclick="closeModal('modalInputNilai')" class="px-5 py-2.5 text-slate-500 hover:bg-slate-100 rounded-xl font-bold transition">Batal</button>
+                <button type="button" onclick="saveGrades()" class="px-6 py-2.5 bg-blue-600 text-white rounded-xl hover:bg-blue-700 shadow-lg font-bold transition transform active:scale-95">Simpan Penilaian</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. MOCK BACKEND DATABASE UNTUK NILAI SISWA
+        // ==========================================
+
+        const defaultSiswa = [
+            { id: 1, nis: '2026001', nama: 'Rizky Pratama', nilai: { t1: 90, p1: 85, t2: 88, p2: 90, t3: 85, p3: 85, sikap: 'A' } },
+            { id: 2, nis: '2026002', nama: 'Siti Aminah', nilai: { t1: 75, p1: 80 } },
+            { id: 3, nis: '2026003', nama: 'Budi Hartono', nilai: {} } // Kosong
+        ];
+
+        function initDatabasePenilaian() {
+            if (!localStorage.getItem('injatra_penilaian')) {
+                localStorage.setItem('injatra_penilaian', JSON.stringify(defaultSiswa));
+            }
+        }
+
+        function getSemuaSiswa() {
+            return JSON.parse(localStorage.getItem('injatra_penilaian'));
+        }
+
+        function simpanSemuaSiswa(dataArray) {
+            localStorage.setItem('injatra_penilaian', JSON.stringify(dataArray));
+        }
+
+        // ==========================================
+        // 2. RENDER TABEL & KALKULASI PROGRESS
+        // ==========================================
+
+        function renderTabelSiswa() {
+            const dataSiswa = getSemuaSiswa();
+            const tbody = document.getElementById('tableSiswa');
+            tbody.innerHTML = '';
+
+            dataSiswa.forEach((siswa, index) => {
+                // Menghitung progress (Ada 4 item: 3 Unit Kompetensi + 1 Sikap)
+                let itemTerisi = 0;
+                let totalNilai = 0;
+                let jumlahUnitDinilai = 0;
+
+                // Cek Unit 1
+                if (siswa.nilai.t1 > 0 || siswa.nilai.p1 > 0) { itemTerisi++; totalNilai += ((siswa.nilai.t1||0) + (siswa.nilai.p1||0)) / 2; jumlahUnitDinilai++; }
+                // Cek Unit 2
+                if (siswa.nilai.t2 > 0 || siswa.nilai.p2 > 0) { itemTerisi++; totalNilai += ((siswa.nilai.t2||0) + (siswa.nilai.p2||0)) / 2; jumlahUnitDinilai++; }
+                // Cek Unit 3
+                if (siswa.nilai.t3 > 0 || siswa.nilai.p3 > 0) { itemTerisi++; totalNilai += ((siswa.nilai.t3||0) + (siswa.nilai.p3||0)) / 2; jumlahUnitDinilai++; }
+                // Cek Sikap
+                if (siswa.nilai.sikap && siswa.nilai.sikap !== "") { itemTerisi++; }
+
+                const persenProgress = (itemTerisi / 4) * 100;
+                let rataRata = jumlahUnitDinilai > 0 ? (totalNilai / jumlahUnitDinilai).toFixed(1) : '-';
+
+                // Render Progress Bar Color
+                let barColor = 'bg-slate-300';
+                let textColor = 'text-slate-500';
+                let statusText = 'Belum Ada Nilai';
+
+                if (itemTerisi === 4) { barColor = 'bg-emerald-500'; textColor = 'text-emerald-600'; statusText = 'Selesai'; }
+                else if (itemTerisi > 0) { barColor = 'bg-amber-400'; textColor = 'text-amber-600'; statusText = 'Sedang Berlangsung'; }
+
+                // Predikat Rata-Rata
+                let badgeRataRata = '<span class="text-slate-400 font-bold">-</span>';
+                if (rataRata !== '-') {
+                    if (rataRata >= 85) badgeRataRata = `<span class="bg-emerald-100 text-emerald-700 font-bold px-3 py-1 rounded-full text-xs">${rataRata} (A)</span>`;
+                    else if (rataRata >= 75) badgeRataRata = `<span class="bg-blue-100 text-blue-700 font-bold px-3 py-1 rounded-full text-xs">${rataRata} (B)</span>`;
+                    else badgeRataRata = `<span class="bg-red-100 text-red-600 font-bold px-3 py-1 rounded-full text-xs">${rataRata} (C)</span>`;
+                }
+
+                // Render HTML Table Row
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-blue-50/50 transition';
+                tr.innerHTML = `
+                    <td class="py-4 px-6 text-center text-slate-500">${index + 1}</td>
+                    <td class="py-4 px-6">
+                        <p class="font-bold text-slate-800">${siswa.nama}</p>
+                        <p class="text-xs text-slate-500">NIS: ${siswa.nis}</p>
+                    </td>
+                    <td class="py-4 px-6">
+                        <div class="flex items-center gap-2">
+                            <div class="flex-1 bg-slate-200 rounded-full h-2">
+                                <div class="${barColor} h-2 rounded-full transition-all duration-500" style="width: ${persenProgress}%"></div>
+                            </div>
+                            <span class="text-xs font-bold ${textColor}">${itemTerisi}/4</span>
+                        </div>
+                        <p class="text-[10px] text-center text-slate-400 mt-1">${statusText}</p>
+                    </td>
+                    <td class="py-4 px-6 text-center">${badgeRataRata}</td>
+                    <td class="py-4 px-6 text-center">
+                        <button onclick="openGradingModal(${siswa.id})" class="${itemTerisi > 0 ? 'bg-white border border-blue-200 text-blue-600 hover:bg-blue-600 hover:text-white' : 'bg-blue-600 text-white hover:bg-blue-700 shadow-md'} px-4 py-2 rounded-lg text-xs font-bold transition flex items-center justify-center gap-2 mx-auto">
+                            <i class="fas ${itemTerisi > 0 ? 'fa-edit' : 'fa-pen'}"></i> ${itemTerisi > 0 ? 'Edit Nilai' : 'Input Nilai'}
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+
+        // ==========================================
+        // 3. LOGIKA MODAL INPUT NILAI
+        // ==========================================
+
+        function updateTableTitle() {
+            const schoolName = document.getElementById('schoolSelect').value;
+            document.getElementById('displaySchool').innerText = schoolName;
+        }
+
+        function openGradingModal(studentId) {
+            const dataSiswa = getSemuaSiswa();
+            const siswa = dataSiswa.find(s => s.id === studentId);
+
+            if (siswa) {
+                // Set Header Modal
+                document.getElementById('modalStudentName').innerText = siswa.nama;
+                document.getElementById('editStudentId').value = siswa.id;
+
+                // Isi form dengan nilai yang sudah ada di localStorage
+                document.getElementById('t1').value = siswa.nilai.t1 || '';
+                document.getElementById('p1').value = siswa.nilai.p1 || '';
+                document.getElementById('t2').value = siswa.nilai.t2 || '';
+                document.getElementById('p2').value = siswa.nilai.p2 || '';
+                document.getElementById('t3').value = siswa.nilai.t3 || '';
+                document.getElementById('p3').value = siswa.nilai.p3 || '';
+                document.getElementById('sikapSelect').value = siswa.nilai.sikap || '';
+
+                // Hitung ulang baris (Visual feedback)
+                calculateRow(1); calculateRow(2); calculateRow(3);
+
+                document.getElementById('modalInputNilai').classList.remove('hidden');
+            }
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        function calculateRow(id) {
+            const inputT = document.getElementById('t' + id).value;
+            const inputP = document.getElementById('p' + id).value;
+            const output = document.getElementById('hasil' + id);
+
+            if (inputT !== '' || inputP !== '') {
+                const teori = parseFloat(inputT) || 0;
+                const praktek = parseFloat(inputP) || 0;
+                const rataRata = (teori + praktek) / 2;
+                
+                output.innerText = rataRata.toFixed(1); 
+                
+                if(rataRata >= 85) output.className = "p-3 text-center font-bold text-emerald-600 bg-emerald-50";
+                else if (rataRata >= 75) output.className = "p-3 text-center font-bold text-blue-600 bg-blue-50";
+                else output.className = "p-3 text-center font-bold text-red-500 bg-red-50";
+            } else {
+                output.innerText = "-";
+                output.className = "p-3 text-center font-bold text-slate-600 bg-slate-50";
+            }
+        }
+
+        function saveGrades() {
+            const idSiswa = parseInt(document.getElementById('editStudentId').value);
+            const dataSiswa = getSemuaSiswa();
+            const index = dataSiswa.findIndex(s => s.id === idSiswa);
+
+            if (index !== -1) {
+                // Ambil nilai dari input, konversi ke integer (hapus NaN jika kosong)
+                dataSiswa[index].nilai = {
+                    t1: parseInt(document.getElementById('t1').value) || null,
+                    p1: parseInt(document.getElementById('p1').value) || null,
+                    t2: parseInt(document.getElementById('t2').value) || null,
+                    p2: parseInt(document.getElementById('p2').value) || null,
+                    t3: parseInt(document.getElementById('t3').value) || null,
+                    p3: parseInt(document.getElementById('p3').value) || null,
+                    sikap: document.getElementById('sikapSelect').value
+                };
+
+                // Simpan ke LocalStorage dan perbarui UI
+                simpanSemuaSiswa(dataSiswa);
+                closeModal('modalInputNilai');
+                renderTabelSiswa();
+
+                // Notifikasi Menggunakan SweetAlert (jika global.js ada showNotif)
+                if (typeof showNotif === 'function') {
+                    showNotif('Tersimpan!', `Penilaian atas nama ${dataSiswa[index].nama} berhasil diperbarui.`, 'success');
+                } else {
+                    Swal.fire({ title: 'Tersimpan!', text: 'Penilaian berhasil diperbarui.', icon: 'success' });
+                }
+            }
+        }
+
+        // Panggil inisiasi saat halaman diload
+        document.addEventListener('DOMContentLoaded', () => {
+            initDatabasePenilaian(); // Siapkan localStorage
+            renderTabelSiswa();      // Tampilkan tabel siswa
+
+            // Pengecekan Login dari global.js (Opsional)
+            if (typeof checkLogin === 'function') checkLogin(); 
+        });
+    </script>
+
+</body>
+</html>
